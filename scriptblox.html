@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScriptBlox Token Manager - Embedded</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0f1a;
+            --bg-card: #1a1a2e;
+            --border: #2a2a3e;
+            --primary: #6c5ce7;
+            --primary-hover: #5b4bc4;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #ff7675;
+            --text: #e0e0e0;
+            --text-muted: #8888aa;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .top-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, var(--primary), #a29bfe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .token-panel {
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            width: 380px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .browser-panel {
+            flex: 1;
+            background: white;
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .token-input-area {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        textarea {
+            background: #0a0a14 !important;
+            border: 1px solid var(--border) !important;
+            color: var(--text) !important;
+            border-radius: 12px !important;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        textarea:focus, input:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1) !important;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .token-card {
+            background: #0a0a14;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .token-card:hover {
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .token-preview {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .status-bar {
+            background: #0a0a14;
+            border-top: 1px solid var(--border);
+            padding: 8px 16px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .badge-user {
+            background: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .token-grid {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+
+        .token-grid::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .token-grid::-webkit-scrollbar-track {
+            background: var(--border);
+        }
+
+        .token-grid::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .url-bar {
+            background: #f0f0f0;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .url-input {
+            background: white !important;
+            border: 1px solid #ccc !important;
+            color: #333 !important;
+            border-radius: 20px !important;
+            padding: 6px 16px !important;
+            font-size: 13px;
+            flex: 1;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="bi bi-shield-lock-fill me-2" style="color: var(--primary);"></i>
+            ScriptBlox Token Manager
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span id="activeUserBadge" class="badge-user">
+                <i class="bi bi-person-circle me-1"></i>No active session
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="refreshIframe()">
+                <i class="bi bi-arrow-repeat"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content: Sidebar + Browser -->
+    <div style="display: flex; flex: 1; min-height: 0;">
+        <!-- Left Sidebar - Token Management -->
+        <div class="token-panel">
+            <div class="token-input-area">
+                <h6 class="mb-3"><i class="bi bi-key-fill me-2" style="color: var(--primary);"></i>Session Token</h6>
+                <textarea id="tokenInput" rows="4" class="form-control" placeholder="Paste your JWT session token here...&#10;eyJhbGciOiJIUzI1NiJ9.eyJpZCI6Ii4uLiJ9"></textarea>
+                
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-primary flex-grow-1" onclick="injectAndLoad()">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Inject & Load
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="saveCurrentToken()" title="Save token">
+                        <i class="bi bi-bookmark-plus"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="clearTokenInput()" title="Clear">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </div>
+
+                <!-- Token Info Display -->
+                <div id="tokenInfoDisplay" class="mt-3" style="display: none;">
+                    <div class="small text-muted mb-1">Decoded Token:</div>
+                    <div class="bg-dark p-2 rounded" style="background: #0a0a14 !important;">
+                        <div id="tokenInfoContent" class="small"></div>
+                    </div>
+                </div>
+
+                <!-- Saved Tokens -->
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0"><i class="bi bi-collection me-2"></i>Saved Tokens</h6>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="clearAllTokens()" style="padding: 2px 8px; font-size: 11px;">
+                            <i class="bi bi-trash3"></i> Clear
+                        </button>
+                    </div>
+                    <div id="savedTokensList" class="token-grid">
+                        <div class="text-muted small text-center py-3">No saved tokens</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Bar inside sidebar -->
+            <div class="status-bar">
+                <div class="status-dot"></div>
+                <div id="statusMessage" class="flex-grow-1">Ready — paste token and inject</div>
+                <i class="bi bi-shield-check text-muted"></i>
+            </div>
+        </div>
+
+        <!-- Right Panel - Embedded Browser -->
+        <div class="browser-panel">
+            <!-- Fake URL bar -->
+            <div class="url-bar">
+                <div class="nav-buttons">
+                    <button class="nav-btn" onclick="goBack()" title="Back">←</button>
+                    <button class="nav-btn" onclick="goForward()" title="Forward">→</button>
+                    <button class="nav-btn" onclick="refreshIframe()" title="Refresh">↻</button>
+                </div>
+                <input type="text" id="urlInput" class="url-input" value="https://scriptblox.com" readonly>
+                <i class="bi bi-lock-fill text-success"></i>
+            </div>
+            <!-- Iframe -->
+            <iframe id="scriptbloxFrame" src="https://scriptblox.com"></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentToken = null;
+
+    window.onload = function() {
+        loadSavedTokens();
+        loadLastToken();
+    };
+
+    function loadLastToken() {
+        const lastToken = localStorage.getItem('lastScriptbloxToken');
+        if (lastToken) {
+            document.getElementById('tokenInput').value = lastToken;
+            decodeAndDisplayToken(lastToken);
+            updateStatus('Last token loaded', 'info');
+        }
+    }
+
+    function decodeAndDisplayToken(token) {
+        try {
+            const parts = token.split('.');
+            if (parts.length >= 2) {
+                const payload = JSON.parse(atob(parts[1]));
+                const username = payload.username || payload.user || payload.name || 'Unknown';
+                const expiry = payload.exp ? new Date(payload.exp * 1000).toLocaleString() : 'Unknown';
+                const verified = payload.verified ? '✅ Verified' : '⚠️ Not verified';
+                
+                document.getElementById('tokenInfoDisplay').style.display = 'block';
+                document.getElementById('tokenInfoContent').innerHTML = `
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">User:</span>
+                        <span class="text-primary">${username}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Expires:</span>
+                        <span class="small">${expiry}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Status:</span>
+                        <span>${verified}</span>
+                    </div>
+                `;
+                
+                document.getElementById('activeUserBadge').innerHTML = `<i class="bi bi-person-circle me-1"></i>${username}`;
+                return username;
+            }
+        } catch(e) {
+            document.getElementById('tokenInfoDisplay').style.display = 'none';
+            document.getElementById('activeUserBadge').innerHTML = `<i class="bi bi-person-circle me-1"></i>Invalid token`;
+        }
+        return null;
+    }
+
+    function injectAndLoad() {
+        const token = document.getElementById('tokenInput').value.trim();
+        if (!token) {
+            updateStatus('No token provided', 'error');
+            return;
+        }
+        
+        currentToken = token;
+        localStorage.setItem('lastScriptbloxToken', token);
+        decodeAndDisplayToken(token);
+        
+        const iframe = document.getElementById('scriptbloxFrame');
+        
+        // Method 1: Try to inject via iframe contentWindow
+        try {
+            iframe.contentWindow.localStorage.setItem('token', token);
+            iframe.contentWindow.document.cookie = `session=${token}; path=/; secure; SameSite=None`;
+            updateStatus('Token injected! Refreshing page...', 'success');
+            setTimeout(() => {
+                iframe.src = iframe.src;
+            }, 500);
+        } catch(e) {
+            // Cross-origin blocked - provide manual instructions
+            updateStatus('⚠️ Auto-inject blocked. Use EditThisCookie extension in iframe → set "session" cookie → refresh', 'warning');
+        }
+        
+        saveCurrentToken();
+    }
+
+    function saveCurrentToken() {
+        const token = document.getElementById('tokenInput').value.trim();
+        if (!token) {
+            updateStatus('No token to save', 'error');
+            return;
+        }
+        
+        let tokens = JSON.parse(localStorage.getItem('scriptbloxTokens') || '[]');
+        if (!tokens.includes(token)) {
+            tokens.unshift(token);
+            if (tokens.length > 20) tokens.pop();
+            localStorage.setItem('scriptbloxTokens', JSON.stringify(tokens));
+            updateStatus('Token saved', 'success');
+            loadSavedTokens();
+        } else {
+            updateStatus('Token already saved', 'info');
+        }
+    }
+
+    function loadSavedTokens() {
+        const tokens = JSON.parse(localStorage.getItem('scriptbloxTokens') || '[]');
+        const container = document.getElementById('savedTokensList');
+        
+        if (tokens.length === 0) {
+            container.innerHTML = '<div class="text-muted small text-center py-3">No saved tokens</div>';
+            return;
+        }
+        
+        container.innerHTML = '';
+        tokens.forEach((token, index) => {
+            let username = 'Unknown';
+            try {
+                const parts = token.split('.');
+                if (parts.length >= 2) {
+                    const payload = JSON.parse(atob(parts[1]));
+                    username = payload.username || payload.user || `Token ${index + 1}`;
+                }
+            } catch(e) {}
+            
+            const preview = token.substring(0, 40) + '...';
+            const card = document.createElement('div');
+            card.className = 'token-card';
+            card.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center">
+                    <div style="flex:1;">
+                        <div class="small fw-bold" style="color: var(--primary);">${username}</div>
+                        <div class="token-preview">${preview}</div>
+                    </div>
+                    <button class="btn btn-sm btn-primary ms-2" onclick="loadTokenAndInject(${index})" style="padding: 4px 12px;">Load</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function loadTokenAndInject(index) {
+        const tokens = JSON.parse(localStorage.getItem('scriptbloxTokens') || '[]');
+        if (tokens[index]) {
+            document.getElementById('tokenInput').value = tokens[index];
+            decodeAndDisplayToken(tokens[index]);
+            injectAndLoad();
+        }
+    }
+
+    function clearTokenInput() {
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('tokenInfoDisplay').style.display = 'none';
+        document.getElementById('activeUserBadge').innerHTML = '<i class="bi bi-person-circle me-1"></i>No active session';
+        updateStatus('Input cleared', 'info');
+    }
+
+    function clearAllTokens() {
+        if (confirm('Delete all saved tokens?')) {
+            localStorage.removeItem('scriptbloxTokens');
+            loadSavedTokens();
+            updateStatus('All tokens deleted', 'info');
+        }
+    }
+
+    // Iframe controls
+    function refreshIframe() {
+        const iframe = document.getElementById('scriptbloxFrame');
+        iframe.src = iframe.src;
+        updateStatus('Page refreshed', 'info');
+    }
+
+    function goBack() {
+        try {
+            document.getElementById('scriptbloxFrame').contentWindow.history.back();
+        } catch(e) {
+            updateStatus('Cannot navigate back due to cross-origin', 'warning');
+        }
+    }
+
+    function goForward() {
+        try {
+            document.getElementById('scriptbloxFrame').contentWindow.history.forward();
+        } catch(e) {
+            updateStatus('Cannot navigate forward due to cross-origin', 'warning');
+        }
+    }
+
+    function updateStatus(message, type) {
+        const icons = {
+            success: '✅',
+            error: '❌',
+            warning: '⚠️',
+            info: '💡'
+        };
+        const statusDiv = document.getElementById('statusMessage');
+        statusDiv.innerHTML = `${icons[type] || '💡'} ${message}`;
+        statusDiv.style.color = type === 'error' ? 'var(--danger)' : type === 'success' ? 'var(--success)' : 'inherit';
+        
+        setTimeout(() => {
+            if (statusDiv.innerHTML.includes(message)) {
+                statusDiv.innerHTML = '💡 Ready — paste token and inject';
+                statusDiv.style.color = 'inherit';
+            }
+        }, 4000);
+    }
+</script>
+</body>
+</html>
